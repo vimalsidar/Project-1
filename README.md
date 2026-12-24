@@ -1,10 +1,10 @@
 # Quickstart Check
 
-Catch syntax errors in Python examples before readers copy them. This small command-line tool reports the line in the original Markdown file. It compiles each snippet independently without running it.
+**Find syntax errors in Python examples before readers copy them.** Run one command to see the file and line to fix. The checker compiles snippets without running them.
 
-## Try it
+**Python 3.10+** · **Standard library only** · [MIT license](LICENSE) · [Contributing](CONTRIBUTING.md)
 
-Use Python 3.10 or newer. No additional packages are needed. Clone the repository and run the checker.
+## Quick start
 
 ```sh
 git clone https://github.com/vimalsidar/Project-1.git
@@ -12,7 +12,7 @@ cd Project-1
 python quickstart.py --require-examples README.md
 ```
 
-The command checks this example and reports one example with zero errors.
+You should see `Python examples: 1 | Errors: 0`. The checker just read this example from the page you’re looking at.
 
 ```python
 def greet(name):
@@ -21,9 +21,9 @@ def greet(name):
 print(greet("Vimal"))
 ```
 
-## See a failure
+### See a failure
 
-The [broken fixture](examples/broken.md) omits a colon on line 4. Try it without changing any files.
+The [broken example](examples/broken.md#L4) is missing a colon. Try it locally.
 
 ```console
 $ python quickstart.py examples/broken.md
@@ -31,28 +31,42 @@ examples/broken.md:4: expected ':'
 Python examples: 1 | Errors: 1
 ```
 
-The command intentionally exits with status 1. Adding a colon after `greet(name)` fixes the example.
+Add a colon after `def greet(name)` in the example file and rerun the command. The exit code changes from 1 to 0.
 
-## Use it in another repository
+## Check your own documentation
 
-Copy `quickstart.py` into the project root and add this step after Python setup in your CI workflow.
+Copy [quickstart.py](quickstart.py) into your project root. By default it reads `README.md`. To check several files, pass their paths.
 
-```yaml
-- run: python quickstart.py --require-examples README.md docs/guide.md
+```sh
+python quickstart.py README.md docs/guide.md
 ```
 
-Replace the paths with files that exist in your repository. Without paths, the tool checks README.md. Exit codes are 0 for success, 1 for failed checks and 2 for input errors.
+| What you want | How to write it |
+| --- | --- |
+| Check a snippet | Label its Markdown fence `python`, `python3` or `py`. |
+| Show an incomplete example | Label the fence `python skip`. |
+| Display a terminal session | Use `console` or `text`. |
+| Catch missing examples | Pass `--require-examples` to fail if there are no complete Python examples across all inputs. |
 
-## Scope
+### GitHub Actions
 
-Use backtick or tilde fences tagged `python`, `python3` or `py`. Tag pseudocode as `text` or add `skip` after the language (for example, `python skip`) for intentionally incomplete snippets. The scanner handles top-level fences with up to three leading spaces. It does not parse nested Markdown, run shell commands, check installed dependencies or verify output. Syntax follows the Python interpreter running the tool.
+Add this step after checkout and Python setup in your workflow. See the [workflow configuration](.github/workflows/check.yml) for the complete job.
 
-## Contribute
+```yaml
+- name: Check README examples
+  run: python quickstart.py --require-examples README.md
+```
 
-Read the [contribution guide](CONTRIBUTING.md) and run `python -m unittest -v`. For a false positive, include the smallest Markdown sample, the Python version and the expected line number in your issue. Remove credentials and private data first.
+| Exit code | Meaning |
+| --- | --- |
+| `0` | All checks passed. |
+| `1` | A check failed, a Python fence was left open, or required examples were missing. |
+| `2` | Invalid arguments or an unreadable input file. |
 
-A useful next improvement would be support for examples nested in block quotes, with tests for the original line numbers.
+## Limits
 
-## License
+Each snippet must compile independently under the Python interpreter running the command. The checker recognizes top-level backtick and tilde fences with up to three leading spaces. Nested Markdown is outside its scope. It does not verify imports, dependencies, runtime behavior or expected output.
 
-[MIT](LICENSE)
+## Development
+
+Run `python -m unittest -v` to test parsing, diagnostics and command-line behavior. See the [contribution guide](CONTRIBUTING.md) for how to reproduce a bug or propose a change.
